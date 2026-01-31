@@ -5,60 +5,34 @@ const io = require("socket.io")(http);
 
 app.use(express.static(__dirname));
 
-const users = {};        // socket.id -> username
-const invites = {};     // code -> username
+const users = {}; // socket.id -> name
 
-io.on("connection", (socket) => {
+io.on("connection", socket => {
 
-    socket.on("join", (name) => {
-        users[socket.id] = name;
+  socket.on("join", name => {
+    users[socket.id] = name;
+    io.emit("users", Object.values(users));
+  });
 
-        io.emit("online-users", Object.values(users));
-
-        socket.broadcast.emit("message", {
-            user: "Sistema",
-            text: `${name} se conectó`
+  socket.on("private", data => {
+    for (let id in users) {
+      if (users[id] === data.to) {
+        io.to(id).emit("private", {
+          from: users[socket.id],
+          text: data.text,
+          image: data.image || null
         });
-    });
+      }
+    }
+  });
 
-    socket.on("private-message", ({ to, message }) => {
-        for (let id in users) {
-            if (users[id] === to) {
-                io.to(id).emit("private-message", {
-                    from: users[socket.id],
-                    message
-                });
-            }
-        }
-    });
-
-    socket.on("create-invite", () => {
-        const code = Math.random().toString(36).substring(2, 8);
-        invites[code] = users[socket.id];
-        socket.emit("invite-created", code);
-    });
-
-    socket.on("use-invite", (code) => {
-        if (invites[code]) {
-            socket.emit("invite-success", invites[code]);
-        } else {
-            socket.emit("invite-fail");
-        }
-    });
-
-    socket.on("message", (msg) => {
-        io.emit("message", {
-          user: users[socket.id],
-          text: msg
-        });
-      });
-      
-    socket.on("disconnect", () => {
-        delete users[socket.id];
-        io.emit("online-users", Object.values(users));
-    });
+  socket.on("disconnect", () => {
+    delete users[socket.id];
+    io.emit("users", Object.values(users));
+  });
 });
 
-http.listen(3000, "0.0.0.0", () => {
-    console.log("Servidor activo en puerto 3000");
+const PORT = process.env.PORT || 3000;
+http.listen(PORT, "0.0.0.0", () => {
+  console.log("Servidor activo en puerto " + PORT);
 });

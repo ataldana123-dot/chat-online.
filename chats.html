@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Chats</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+<div class="header">Chats</div>
+<div id="list" class="list"></div>
+
+<script>
+const socket = io();
+const name = localStorage.getItem("username");
+if (!name) location.href = "index.html";
+
+socket.emit("join", name);
+
+socket.on("users", users => {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  users.filter(u => u !== name).forEach(u => {
+    const div = document.createElement("div");
+    div.className = "chat-item";
+    div.innerText = u;
+    div.onclick = () => {
+      localStorage.setItem("chatWith", u);
+      location.href = "chat.html";
+    };
+    list.appendChild(div);
+  });
+});
+</script>
+
+</body>
+</html>

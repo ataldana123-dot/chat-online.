@@ -8,38 +8,59 @@
 </head>
 <body>
 
-<div class="header">Chat real</div>
+<div class="header" id="title"></div>
 
-<div class="chat" id="chat"></div>
+<div id="chat" class="chat"></div>
 
 <div class="footer">
-  <input id="msg" placeholder="Escribe un mensaje">
+  <input type="file" id="img" accept="image/*">
+  <input id="msg" placeholder="Mensaje">
   <button onclick="send()">➤</button>
 </div>
 
 <script>
 const socket = io();
-const name = localStorage.getItem("username");
+const me = localStorage.getItem("username");
+const to = localStorage.getItem("chatWith");
 
-if (!name) {
-  window.location.href = "index.html";
-}
+if (!me || !to) location.href = "chats.html";
 
-socket.emit("join", name);
+document.getElementById("title").innerText = to;
+socket.emit("join", me);
 
-socket.on("message", data => {
+socket.on("private", data => {
   const div = document.createElement("div");
-  div.className = "message " + (data.user === name ? "me" : "other");
-  div.innerText = data.user + ": " + data.text;
+  div.className = "message " + (data.from === me ? "me" : "other");
+
+  if (data.text) div.innerHTML = `<p>${data.text}</p>`;
+  if (data.image) {
+    const img = document.createElement("img");
+    img.src = data.image;
+    img.style.maxWidth = "200px";
+    div.appendChild(img);
+  }
+
   document.getElementById("chat").appendChild(div);
   document.getElementById("chat").scrollTop = 99999;
 });
 
 function send() {
   const input = document.getElementById("msg");
-  if (!input.value.trim()) return;
-  socket.emit("message", input.value);
-  input.value = "";
+  const file = document.getElementById("img").files[0];
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      socket.emit("private", { to, image: reader.result });
+    };
+    reader.readAsDataURL(file);
+    document.getElementById("img").value = "";
+  }
+
+  if (input.value.trim()) {
+    socket.emit("private", { to, text: input.value });
+    input.value = "";
+  }
 }
 </script>
 
