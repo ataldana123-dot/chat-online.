@@ -1,41 +1,45 @@
 <!DOCTYPE html>
-<html lang="es">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Chat</title>
-    <script src="/socket.io/socket.io.js"></script>
+  <meta charset="UTF-8">
+  <title>Chat</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
 </head>
 <body>
 
-<h2>Chat general</h2>
+<div class="header">Chat real</div>
 
-<div id="messages"></div>
+<div class="chat" id="chat"></div>
 
-<input id="msg" placeholder="Mensaje">
-<button onclick="send()">Enviar</button>
+<div class="footer">
+  <input id="msg" placeholder="Escribe un mensaje">
+  <button onclick="send()">➤</button>
+</div>
 
 <script>
 const socket = io();
 const name = localStorage.getItem("username");
 
 if (!name) {
-    window.location.href = "index.html";
+  window.location.href = "index.html";
 }
 
 socket.emit("join", name);
 
-socket.on("message", (data) => {
-    const div = document.createElement("div");
-    div.innerText = `${data.user}: ${data.text}`;
-    document.getElementById("messages").appendChild(div);
+socket.on("message", data => {
+  const div = document.createElement("div");
+  div.className = "message " + (data.user === name ? "me" : "other");
+  div.innerText = data.user + ": " + data.text;
+  document.getElementById("chat").appendChild(div);
+  document.getElementById("chat").scrollTop = 99999;
 });
 
 function send() {
-    const input = document.getElementById("msg");
-    if (input.value.trim()) {
-        socket.emit("message", input.value);
-        input.value = "";
-    }
+  const input = document.getElementById("msg");
+  if (!input.value.trim()) return;
+  socket.emit("message", input.value);
+  input.value = "";
 }
 </script>
 

@@ -1,26 +1,32 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>Crear perfil</title>
+  <meta charset="UTF-8">
+  <title>Chat</title>
+  <script>
+    const user = localStorage.getItem("username");
+    if (user) {
+      window.location.href = "chat.html";
+    }
+  </script>
 </head>
-<body>
+<body style="font-family: Arial; background:#ece5dd; display:flex; justify-content:center; align-items:center; height:100vh;">
 
-<h2>Crear perfil</h2>
-
-<input id="name" placeholder="Tu nombre">
-<br><br>
-<button onclick="crearPerfil()">Entrar</button>
+<div style="background:white; padding:30px; border-radius:10px; width:300px;">
+  <h2>Crear perfil</h2>
+  <input id="name" placeholder="Tu nombre" style="width:100%; padding:10px;">
+  <br><br>
+  <button onclick="save()" style="width:100%; padding:10px; background:#25D366; color:white; border:none;">
+    Entrar
+  </button>
+</div>
 
 <script>
-function crearPerfil() {
-    const name = document.getElementById("name").value.trim();
-    if (!name) {
-        alert("Escribe un nombre");
-        return;
-    }
-    localStorage.setItem("username", name);
-    window.location.href = "chats.html"; // ✅ REDIRECCIÓN
+function save() {
+  const name = document.getElementById("name").value.trim();
+  if (!name) return alert("Escribe un nombre");
+  localStorage.setItem("username", name);
+  window.location.href = "chat.html";
 }
 </script>
 

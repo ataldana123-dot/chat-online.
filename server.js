@@ -46,6 +46,13 @@ io.on("connection", (socket) => {
         }
     });
 
+    socket.on("message", (msg) => {
+        io.emit("message", {
+          user: users[socket.id],
+          text: msg
+        });
+      });
+      
     socket.on("disconnect", () => {
         delete users[socket.id];
         io.emit("online-users", Object.values(users));
