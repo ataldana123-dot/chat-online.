@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat</title>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+<h3>Usuarios online</h3>
+<ul id="users"></ul>
+
+<h3>Chat privado</h3>
+<input id="to" placeholder="Usuario destino">
+<input id="msg" placeholder="Mensaje">
+<button onclick="send()">Enviar</button>
+
+<h3>Mensajes</h3>
+<div id="chat"></div>
+
+<h3>Invitación</h3>
+<button onclick="createInvite()">Crear link</button>
+<p id="invite"></p>
+
+<script>
+const socket = io();
+const name = localStorage.getItem("username");
+
+socket.emit("join", name);
+
+socket.on("online-users", users => {
+    const ul = document.getElementById("users");
+    ul.innerHTML = "";
+    users.forEach(u => {
+        const li = document.createElement("li");
+        li.innerText = u;
+        ul.appendChild(li);
+    });
+});
+
+socket.on("private-message", data => {
+    const div = document.createElement("div");
+    div.innerText = `[Privado] ${data.from}: ${data.message}`;
+    document.getElementById("chat").appendChild(div);
+});
+
+function send() {
+    socket.emit("private-message", {
+        to: document.getElementById("to").value,
+        message: document.getElementById("msg").value
+    });
+}
+
+function createInvite() {
+    socket.emit("create-invite");
+}
+
+socket.on("invite-created", code => {
+    document.getElementById("invite").innerText =
+        `http://TU_URL/?invite=${code}`;
+});
+</script>
+
+</body>
+</html>
